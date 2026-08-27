@@ -1,0 +1,18 @@
+# PlatformIOのローカルビルド生成物です。
+.pio/
+
+# VS Codeが各PCで生成するローカル設定です。
+.vscode/
+
+# OSが自動生成する不要ファイルです。
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ローカル環境変数や秘密情報を誤って追加しないための予防設定です。
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
