@@ -5,6 +5,8 @@
 **Web configurator:**
 [https://tsurumakishunta.github.io/onekey-gaming-keyboard-xiao-rp2040/](https://tsurumakishunta.github.io/onekey-gaming-keyboard-xiao-rp2040/)
 
+![OneKey Studio Web configurator](docs/images/onekey-studio-configurator.png)
+
 ## 日本語
 
 ### 概要
