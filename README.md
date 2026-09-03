@@ -1,237 +1,245 @@
-# OneKey Gaming Keyboard for XIAO RP2040
+# OneKey Studio for XIAO RP2040
 
 [日本語](#日本語) | [English](#english)
 
+**Web configurator:**
+[https://tsurumakishunta.github.io/onekey-gaming-keyboard-xiao-rp2040/](https://tsurumakishunta.github.io/onekey-gaming-keyboard-xiao-rp2040/)
+
 ## 日本語
 
-### このリポジトリについて
+### 概要
 
-Seeed Studio XIAO RP2040と、このプロジェクトで作成した専用積層PCBを使用する、
-1キーUSBゲーミングキーボード用のファームウェアです。
+Seeed Studio XIAO RP2040と専用積層PCBを使った、設定を本体へ保存できる
+1キーUSBキーボードです。WindowsのOneKey Studio画面からUSB接続し、
+キーを押したときの文字列とRGB LEDの動作を変更できます。
 
-MXスイッチを1回押すと、USBキーボード入力として `arigatou` を1回送信します。
-同時に、MXスイッチの下へ配置されたXIAOのRGB LEDが、7色のグラデーションで
-常時発光します。
+設定後はWeb画面や専用アプリを起動しなくても動作します。Windows、iPhone／iPad、
+Androidへ通常のUSB HIDキーボードとして接続し、保存済みの文字列を入力できます。
+iOS／iPadOSとAndroidは文字入力のみを対象とし、設定変更には使用しません。
 
-> [!IMPORTANT]
-> このファームウェアは、今回作成した専用積層PCBの配線と部品配置を前提にしています。
-> 一般的な1キーボードや、配線の異なるXIAO RP2040基板へそのまま使用するための
-> 汎用ファームウェアではありません。
+### 必要なハードウェア
 
-### 前提となる専用ハードウェア
-
-- Seeed Studio XIAO RP2040（標準モデル）
-- このプロジェクト用に作成した専用積層PCB
-- XIAOの `D0`（GPIO26）とGNDの間に接続されたMXスイッチ
-- XIAO上のアドレス指定RGB LEDと光る部分が重なる、透明または半透明のMXスイッチ
+- Seeed Studio XIAO RP2040
+- XIAOの`D0`（GPIO26）とGNDの間に接続されたMXスイッチ
+- XIAO上のアドレス指定RGB LED
 - データ通信対応USB-Cケーブル
+- iPhone／iPad／Androidでは、機種に合ったUSBアダプターまたはOTG接続
 
-ファームウェアは、次の接続を前提にしています。
+このリポジトリのファームウェアは、元プロジェクトの専用積層PCBを前提にしています。
+配線は次のとおりです。
 
 ```text
 XIAO D0 / GPIO26 ── MXスイッチ ── GND
 ```
 
-RGB LEDについては、XIAO RP2040の次のピン定義を使用します。
+### 実装済みの設定
 
-- RGBデータ：GPIO12（`PIN_NEOPIXEL`）
-- RGB電源：GPIO11（`NEOPIXEL_POWER`）
+- 入力文字列：1～128文字の半角英数字、半角記号、半角スペース
+- 入力間隔：10／30／50／100 ms
+- Enter、改行、タブ、日本語文字、全角文字は保存不可
+- LEDは「常時光らせる」「押したときだけ光らせる」のどちらか一方
+- 常時LED：単色、ゆっくり明滅、レインボー、カラーグラデーション
+- 押下時LED：一瞬光る、フェード発光、2回点滅、ランダムカラー、ランダムフェード発光
+- RGB色、明るさ0～100%、速度または発光時間
+- 設定はXIAOのフラッシュへ保存され、USBを抜いても保持
+- Web画面は日本語／英語切り替え対応
 
-### 主な機能
+### 1. ファームウェアを書き込む
 
-- 1回の押下につき `arigatou` を1回入力
-- 長押ししても繰り返し入力しない
-- 30msのチャタリング除去
-- キーを押したままUSB接続しても誤入力しない
-- USB再接続後は、一度キーを離してから次の入力を受け付ける
-- Enter、改行、送信操作は行わない
-- 赤、オレンジ、黄、緑、シアン、青、紫の7色を滑らかに循環
-- キー入力とRGBアニメーションを同時に処理
-- APIキー、アカウント情報、ネットワーク接続は不要
+すぐ試せるビルド済みUF2は
+`release/OneKey_Studio_XIAO_RP2040_v2.0.0.uf2`です。
 
-### 「ありがとう」の入力について
-
-この機器はUnicode文字列の「ありがとう」を直接送信するものではありません。
-通常のUSBキーボードとして、`a`、`r`、`i`、`g`、`a`、`t`、`o`、`u` の順に
-キー入力を送信します。
-
-- 日本語IMEがローマ字入力になっている場合：通常は「ありがとう」と入力されます。
-- IMEが英数入力の場合：`arigatou` と入力されます。
-
-安全のためEnterは送信しないため、日本語入力が未確定のままになる場合があります。
-最初の動作確認は、チャットの送信欄ではなく、
-空のテキストエディターで行ってください。
-
-### VS Codeでビルドする方法
-
-1. [Visual Studio Code](https://code.visualstudio.com/)をインストールします。
-2. VS Codeへ[PlatformIO IDE](https://platformio.org/install/ide?install=vscode)拡張機能をインストールします。
-3. このリポジトリをクローンまたはダウンロードし、リポジトリのフォルダーをVS Codeで開きます。
-4. PlatformIOツールバーのチェックマーク（Build）を押します。
-
-PlatformIOターミナルからビルドする場合は、次のコマンドを使用します。
+VS CodeへPlatformIO IDE拡張機能を入れ、このフォルダーを開いてBuildを実行します。
+コマンドラインでは次を実行します。
 
 ```text
 pio run -e xiao_rp2040
 ```
 
-ビルドに成功すると、次の場所へUF2ファイルが生成されます。
+生成されるファイルは次の場所です。
 
 ```text
 .pio/build/xiao_rp2040/firmware.uf2
 ```
 
-### XIAO RP2040へ書き込む方法
+UF2を手動で書き込む場合は、XIAOのBOOTボタンを押したままUSBへ接続し、
+表示された`RPI-RP2`ドライブへ`firmware.uf2`をコピーします。
 
-通常はXIAOを接続し、PlatformIOツールバーの右矢印（Upload）を押します。
+### 2. Webコンフィギュレーターを開く
 
-手動でUF2を書き込む場合は、次の手順を使用します。
+Windows版Google ChromeまたはMicrosoft Edgeで、次の公開ページを開きます。
 
-1. XIAOのB（BOOT）ボタンを押したままUSBへ接続します。
-2. `RPI-RP2` ドライブが表示されたらBボタンを離します。
-3. 生成された `firmware.uf2` を `RPI-RP2` ドライブへコピーします。
-4. XIAOが自動的に再起動します。
+[OneKey Studioを開く](https://tsurumakishunta.github.io/onekey-gaming-keyboard-xiao-rp2040/)
 
-### 設定を変更する場所
+このページはGitHub PagesからHTTPSで配信され、Web Serialを使ってブラウザーから
+XIAOへ直接通信します。入力文字や設定は外部サーバーへ送信されません。
 
-設定値は [`src/main.cpp`](src/main.cpp) の先頭付近にまとめています。
+オフライン時や開発中は、従来どおりlocalhost版も利用できます。
+`web/index.html`を直接ダブルクリックするのではなく、次のどちらかを使用します。
 
-- `kMacroText`：入力する文字列
-- `kDebounceMs`：チャタリング除去時間
-- `kCharacterIntervalMs`：文字を送信する間隔
-- `kLedBrightness`：RGB LEDの明るさ
-- `kLedFrameMs`：RGB LEDの更新間隔
-- `kColorSegmentMs`：次の色へ変化するまでの時間
-- `kPalette`：循環させる7色
+最も簡単な方法は、リポジトリ直下の`start-configurator.cmd`をダブルクリックする方法です。
+PlatformIO内のPythonまたは通常のPython 3を自動的に探し、
+`http://127.0.0.1:8765/`を開きます。
+
+手動で起動する場合：
+
+```text
+python tools/serve_configurator.py
+```
+
+### 3. XIAOへ接続して保存する
+
+1. データ通信対応USBケーブルでXIAOをWindowsへ接続します。
+2. OneKey Studioで「接続する」を押します。
+3. ブラウザーの一覧からXIAO RP2040を選びます。
+4. 本体の設定が画面へ読み込まれます。
+5. 文字列とLEDを変更し、「本体へ保存」を押します。
+6. 「本体に保存済みです」と表示されたら完了です。
+
+設定画面とファームウェアは、USB CDCシリアル上の改行区切りJSONで通信します。
+仕様は[`docs/USB_PROTOCOL.md`](docs/USB_PROTOCOL.md)にあります。
+
+`main`ブランチの`web/`を更新すると、GitHub Actionsが公開ページを自動更新します。
+
+### JIS配列について
+
+ファームウェアは日本語JIS配列のHIDキー位置を使ってASCII文字を送ります。
+接続先OSのハードウェアキーボード配列も「日本語／JIS」に設定してください。
+英字のキー位置は共通ですが、`@`、`"`、`:`、`[`、`]`、`\`などの記号は、
+接続先がUS配列設定だと別の文字になります。
+
+`arigatou`のようなローマ字を保存した場合、日本語IMEがローマ字入力中なら
+通常は「ありがとう」になります。IMEが英数入力なら`arigatou`のままです。
+誤送信防止のためEnterは一切送信しません。
+
+### 対応範囲
+
+| 環境 | 文字入力 | OneKey Studioで設定 |
+|---|---:|---:|
+| Windows + Chrome／Edge | 対応 | 対応 |
+| iOS／iPadOS | USB HIDとして対応 | 非対応 |
+| Android | USB HIDとして対応 | 非対応 |
+
+iOS／iPadOSとAndroidでの認識や給電は端末、OSバージョン、USBアダプターに依存するため、
+最終確認は実機で行ってください。
+
+### 安全な動作
+
+- 30 msのチャタリング除去
+- 長押しで文字列を繰り返さない
+- 押したまま起動・再接続しても入力しない
+- 文字送信中にUSBが切れた場合はキーを解放して中止
+- 受信設定を全項目検証してから保存
+- 保存データはバージョン番号とCRC32で破損検出
+- 破損または未保存の場合は安全な初期設定へ復帰
 
 ### ファイル構成
 
 ```text
 .
+├── include/
+│   ├── JisKeyboard.h
+│   └── OneKeyConfig.h
 ├── src/
-│   └── main.cpp       # ファームウェア本体
-├── platformio.ini     # PlatformIOのビルド設定
-├── .gitignore         # 生成物をGit管理から除外する設定
-├── LICENSE            # MIT License
-└── README.md          # 日本語・英語の説明
+│   ├── JisKeyboard.cpp       # JIS ASCII→USB HID変換
+│   ├── OneKeyConfig.cpp      # 検証、JSON変換、フラッシュ保存
+│   └── main.cpp              # キー、LED、USB設定プロトコル
+├── web/
+│   └── index.html            # OneKey Studio
+├── tools/
+│   └── serve_configurator.py # localhostサーバー
+├── docs/
+│   └── USB_PROTOCOL.md
+├── .github/workflows/
+│   └── deploy-pages.yml     # Web画面をGitHub Pagesへ公開
+├── release/
+│   └── OneKey_Studio_XIAO_RP2040_v2.0.0.uf2
+├── start-configurator.cmd
+└── platformio.ini
 ```
 
 ## English
 
-### About this repository
+### Overview
 
-This repository contains firmware for a one-key USB gaming keyboard built with
-a Seeed Studio XIAO RP2040 and the custom stacked PCB designed for this project.
+OneKey Studio is a configurable one-key USB keyboard for the Seeed Studio
+XIAO RP2040 and the custom stacked PCB. On Windows, its browser interface
+connects over USB and changes the text sent by the key and the RGB LED effect.
+Settings are stored in the XIAO flash and continue to work without the browser.
 
-One press of the MX switch sends `arigatou` once as standard USB keyboard input.
-At the same time, the XIAO RGB LED positioned beneath the MX switch continuously
-cycles through a smooth seven-color gradient.
-
-> [!IMPORTANT]
-> This firmware assumes the wiring and component placement of the custom stacked
-> PCB created for this project. It is not general-purpose firmware for arbitrary
-> one-key keyboards or XIAO RP2040 boards with different wiring.
-
-### Required custom hardware
-
-- Seeed Studio XIAO RP2040 standard model
-- The custom stacked PCB designed for this project
-- An MX switch connected between XIAO `D0` (GPIO26) and GND
-- A transparent or translucent MX switch whose illuminated area is aligned with
-  the addressable RGB LED on the XIAO
-- A USB-C cable that supports data communication
-
-The firmware expects the following switch connection:
-
-```text
-XIAO D0 / GPIO26 ── MX switch ── GND
-```
-
-It uses the following XIAO RP2040 definitions for the RGB LED:
-
-- RGB data: GPIO12 (`PIN_NEOPIXEL`)
-- RGB power: GPIO11 (`NEOPIXEL_POWER`)
+The saved key sequence is exposed as a standard USB HID keyboard on Windows,
+iPhone/iPad, and Android. Mobile platforms are intended for text output only;
+configuration is performed on Windows.
 
 ### Features
 
-- Types `arigatou` once per physical press
-- Does not repeat while the key is held
-- 30ms switch debounce
-- Prevents accidental typing when the key is held during USB connection
-- Requires a stable key release before accepting input after reconnection
-- Does not send Enter, a newline, or a submit action
-- Smoothly cycles through red, orange, yellow, green, cyan, blue, and purple
-- Runs keyboard input and RGB animation together
-- Requires no API keys, account credentials, or network connection
+- 1–128 printable ASCII characters, including half-width symbols and spaces
+- 10, 30, 50, or 100 ms character interval
+- Enter, line breaks, tabs, Unicode, and full-width characters are rejected
+- Either always-on lighting or press-only lighting
+- Always-on: solid, breathing, rainbow, and color gradient
+- On press: flash, fade, double blink, random color, and random fade
+- Configurable RGB color, 0–100% brightness, and timing
+- CRC-protected persistent settings
+- Japanese and English configurator UI
 
-### About Japanese input
+### Build and flash
 
-The device does not send the Unicode text `ありがとう` directly. It acts as a
-standard USB keyboard and sends the keys `a`, `r`, `i`, `g`, `a`, `t`, `o`, and
-`u` in that order.
+A ready-to-flash build is available at
+`release/OneKey_Studio_XIAO_RP2040_v2.0.0.uf2`.
 
-- With a Japanese IME in Romaji mode, this normally becomes `ありがとう`.
-- With an English or alphanumeric input mode, it remains `arigatou`.
-
-Enter is intentionally omitted for safety, so Japanese input may remain
-unconfirmed. Test the firmware in an empty text
-editor before using it in a chat box or any field that can submit data.
-
-### Building with VS Code
-
-1. Install [Visual Studio Code](https://code.visualstudio.com/).
-2. Install the [PlatformIO IDE](https://platformio.org/install/ide?install=vscode) extension.
-3. Clone or download this repository and open its root folder in VS Code.
-4. Select Build using the checkmark in the PlatformIO toolbar.
-
-To build from a PlatformIO terminal, run:
+Open this folder with VS Code and PlatformIO IDE, or run:
 
 ```text
 pio run -e xiao_rp2040
 ```
 
-After a successful build, the UF2 file is generated at:
+The UF2 is generated at `.pio/build/xiao_rp2040/firmware.uf2`. To flash
+manually, connect the XIAO while holding BOOT and copy the UF2 to the
+`RPI-RP2` drive.
+
+### Configure on Windows
+
+Open the hosted configurator in Google Chrome or Microsoft Edge on Windows:
+
+[Open OneKey Studio](https://tsurumakishunta.github.io/onekey-gaming-keyboard-xiao-rp2040/)
+
+The page is served over HTTPS by GitHub Pages and communicates directly with
+the XIAO through Web Serial. Macro text and settings are not sent to an
+external server.
+
+For offline use or local development, run `start-configurator.cmd`, or run:
 
 ```text
-.pio/build/xiao_rp2040/firmware.uf2
+python tools/serve_configurator.py
 ```
 
-### Flashing the XIAO RP2040
+Open `http://127.0.0.1:8765/` in Chrome or Edge, select **Connect**, choose
+the XIAO RP2040, edit the settings, and select **Save to device**. Do not open
+`web/index.html` directly because Web Serial requires a secure context.
 
-Normally, connect the XIAO and select Upload using the arrow in the PlatformIO
-toolbar.
+Pushes that change `web/` on the `main` branch automatically deploy the hosted
+configurator through GitHub Actions.
 
-For manual UF2 installation:
+### Japanese JIS output
 
-1. Hold the XIAO B (BOOT) button while connecting USB.
-2. Release B when the `RPI-RP2` drive appears.
-3. Copy the generated `firmware.uf2` file to the `RPI-RP2` drive.
-4. The XIAO restarts automatically.
+The firmware maps printable ASCII characters to Japanese JIS HID key
+positions. Set the hardware keyboard layout on the host OS to Japanese/JIS.
+Symbols can differ if the host is configured for a US keyboard. An IME decides
+whether a Romaji sequence such as `arigatou` appears as Japanese or ASCII.
+Enter is never sent.
 
-### Configuration
+### Platform scope
 
-The main settings are grouped near the beginning of [`src/main.cpp`](src/main.cpp).
+| Platform | USB HID text | Configuration UI |
+|---|---:|---:|
+| Windows + Chrome/Edge | Supported | Supported |
+| iOS/iPadOS | Supported as USB HID | Not supported |
+| Android | Supported as USB HID | Not supported |
 
-- `kMacroText`: text entered by one press
-- `kDebounceMs`: switch debounce duration
-- `kCharacterIntervalMs`: interval between characters
-- `kLedBrightness`: RGB LED brightness
-- `kLedFrameMs`: RGB LED update interval
-- `kColorSegmentMs`: transition duration between colors
-- `kPalette`: seven-color animation palette
-
-### Repository contents
-
-```text
-.
-├── src/
-│   └── main.cpp       # Firmware source
-├── platformio.ini     # PlatformIO build configuration
-├── .gitignore         # Excludes generated local files
-├── LICENSE            # MIT License
-└── README.md          # Japanese and English documentation
-```
+Actual mobile recognition and power behavior depend on the device, OS version,
+cable, and USB adapter, so verify the final combination on real hardware.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+MIT. See [`LICENSE`](LICENSE).
